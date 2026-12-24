@@ -27,7 +27,12 @@ Prompt Diff pairs up rules that say the same thing, wherever they sit in two ver
 
 ## My role
 
-I built it: the rule-matching approach, the checks for firmness, negatives and numbers, the page and the tests.
+| | |
+|---|---|
+| **My contribution** | I chose the problem and the product direction, and decided what shipped. |
+| **Development** | AI-assisted, under my direction. |
+| **AI in the product** | **None.** It compares prompts written for AI, using word matching and rules. |
+| **Evidence and docs** | 11 tests. No PRD, no accuracy evaluation and no user testing yet. |
 
 ## Product decisions
 
