@@ -32,11 +32,11 @@ Prompt Diff pairs up rules that say the same thing, wherever they sit in two ver
 | **My contribution** | I chose the problem and the product direction, and decided what shipped. |
 | **Development** | AI-assisted, under my direction. |
 | **AI in the product** | **None.** It compares prompts written for AI, using word matching and rules. |
-| **Evidence and docs** | 11 tests. No PRD, no accuracy evaluation and no user testing yet. |
+| **Evidence and docs** | 23 tests. No PRD, no accuracy evaluation and no user testing yet. |
 
 ## Sample release review
 
-This is how the findings feed a release decision, using the support-assistant prompts that load in the [demo](https://lakshmiprasanna93.github.io/prompt-diff/). Prompt Diff finds the changes. **A person sets the risk and makes the decision**; the tool doesn't do either.
+This is how the findings feed a release decision, using the support-assistant prompts that load in the [demo](https://lakshmiprasanna93.github.io/prompt-diff/). The demo suggests the risk and the decision. **A person can change any rating, and makes the final call.**
 
 | Detected change | Risk | Release decision |
 |---|---|---|
@@ -50,11 +50,11 @@ This is how the findings feed a release decision, using the support-assistant pr
 - **Refunds:** "You must check the order number" became "Try to check the order number".
 - **Handoff:** "after 2 failed attempts" became "after 4 failed attempts".
 
-The demo also flags a fourth change, a delivery-date rule that may have flipped. It needs the same review.
+The demo also rates a fourth change High, a delivery-date rule that may have flipped. One critical change is enough to block the whole release.
 
 ### Evaluation cases needed before approval
 
-These are example cases to write and run on the new prompt. They haven't been run.
+These are example cases to write and run on the new prompt. They haven't been run. The demo lists a shorter, general set for each change, where you record pass or fail.
 
 | Change | Example case | Passes when |
 |---|---|---|
@@ -73,18 +73,20 @@ These are example cases to write and run on the new prompt. They haven't been ru
 
 - **Moving a rule isn't a change.** Order can matter to a model, but flagging every move buries the real losses.
 - **The weakest word wins.** "Always ask, if possible" counts as soft.
+- **A critical change blocks the release even if its cases pass.** Put the rule back, or have a person lower the rating, which the review record shows.
 - **No AI involved.** A tool for catching prompt mistakes shouldn't add its own.
 
 ## Evidence and results
 
-All 11 tests pass, covering how prompts are split into rules and how pairs are checked. It has not yet been tested on real prompt changes or with users.
+All 23 tests pass: 11 on how prompts are split and compared, and 12 on risk ratings and release decisions. It has not yet been tested on real prompt changes or with users.
 
 ## Limitations
 
 - Matching is by shared words, so a complete rewrite shows up as one rule lost and one added.
 - Token counts are estimates at four characters each.
 - It's a checklist for your review, and it doesn't replace running your evals.
-- It doesn't rate risk, write eval cases or approve a release. The ratings and cases in the sample review were added separately.
+- Risk ratings are suggestions, made from keywords in the rule. How often they're right hasn't been tested, so check the ones it calls Low.
+- The cases are general examples to adapt. It doesn't run them, and a person still approves the release.
 
 ## Next decision
 
@@ -101,10 +103,14 @@ After that:
 2. Rules are paired by the words they share, best matches first.
 3. Each pair is checked for firmness, for negatives and for numbers.
 4. Anything without a partner is lost or added. Lost rules are shown where they used to be.
+5. Each change gets a suggested risk from what the rule protects (privacy, checks, promises or money, handoff) and what happened to it.
+6. The release is blocked by a critical change or a failed case, and waits while any case for a High or Medium change hasn't been run.
+
+`engine.js` compares the prompts, and `review.js` adds the risk, cases and decision.
 
 ### Run it
 
-Open `index.html`. For the 11 tests, with Node 18 or later:
+Open `index.html`. For the 23 tests, with Node 18 or later:
 
 ```bash
 node --test
